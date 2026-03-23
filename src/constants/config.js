@@ -1,0 +1,4 @@
+export const API_REFRESH_INTERVAL = 60_000
+export const DELAY_THRESHOLD_MS = 60_000
+export const ROW_ANIMATION_DELAY_MS = 30
+export const ROW_ANIMATION_MAX_MS = 600
