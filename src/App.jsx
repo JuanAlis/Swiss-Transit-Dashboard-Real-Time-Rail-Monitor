@@ -27,14 +27,12 @@ function LiveBoardView({ station, onStationChange }) {
         onSelect={onStationChange}
         selectedStation={station}
       />
-
       {station && (
         <StatsBar stats={[
           { label: 'Departures', value: depCount, color: 'text-white'    },
           { label: 'Arrivals',   value: arrCount, color: 'text-blue-400' },
         ]} />
       )}
-
       <BoardPanel
         rows={rows}
         loading={loading}
@@ -50,32 +48,29 @@ function LiveBoardView({ station, onStationChange }) {
 
 // ── Departures view ───────────────────────────────────────────────────────────
 
-function DeparturesView() {
-  const [selectedStation, setSelectedStation] = useState(null)
-  const { departures, loading, error, lastUpdated, refresh } = useStationBoard(selectedStation, 'departure')
+function DeparturesView({ station, onStationChange }) {
+  const { departures, loading, error, lastUpdated, refresh } = useStationBoard(station, 'departure')
 
   return (
     <div className="flex flex-col gap-5">
       <StationSearch
         label="Station"
         placeholder="Search for a station…"
-        onSelect={setSelectedStation}
-        selectedStation={selectedStation}
+        onSelect={onStationChange}
+        selectedStation={station}
       />
-
-      {selectedStation && (
+      {station && (
         <StatsBar stats={[
           { label: 'Departures', value: departures.length, color: 'text-white' },
         ]} />
       )}
-
       <BoardPanel
         rows={departures}
         loading={loading}
         error={error}
         lastUpdated={lastUpdated}
         refresh={refresh}
-        station={selectedStation}
+        station={station}
         mode="departures"
       />
     </div>
@@ -84,32 +79,29 @@ function DeparturesView() {
 
 // ── Arrivals view ─────────────────────────────────────────────────────────────
 
-function ArrivalsView() {
-  const [selectedStation, setSelectedStation] = useState(null)
-  const { departures, loading, error, lastUpdated, refresh } = useStationBoard(selectedStation, 'arrival')
+function ArrivalsView({ station, onStationChange }) {
+  const { departures, loading, error, lastUpdated, refresh } = useStationBoard(station, 'arrival')
 
   return (
     <div className="flex flex-col gap-5">
       <StationSearch
         label="Station"
         placeholder="Search for a station…"
-        onSelect={setSelectedStation}
-        selectedStation={selectedStation}
+        onSelect={onStationChange}
+        selectedStation={station}
       />
-
-      {selectedStation && (
+      {station && (
         <StatsBar stats={[
           { label: 'Arrivals', value: departures.length, color: 'text-blue-400' },
         ]} />
       )}
-
       <BoardPanel
         rows={departures}
         loading={loading}
         error={error}
         lastUpdated={lastUpdated}
         refresh={refresh}
-        station={selectedStation}
+        station={station}
         mode="arrivals"
       />
     </div>
@@ -137,11 +129,11 @@ function ConnectionsView() {
 // ── App ───────────────────────────────────────────────────────────────────────
 
 function App() {
-  const [activeTab, setActiveTab]         = useState('live')
-  const [liveStation, setLiveStation]     = useState(null)
+  const [activeTab, setActiveTab]       = useState('stations')
+  const [selectedStation, setSelectedStation] = useState(null)
 
   function navigateToStation(station) {
-    setLiveStation(station)
+    setSelectedStation(station)
     setActiveTab('live')
   }
 
@@ -150,15 +142,15 @@ function App() {
       <Header />
       <TabNav active={activeTab} onChange={setActiveTab} />
 
-      <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6">
-        {activeTab === 'live'        && <LiveBoardView station={liveStation} onStationChange={setLiveStation} />}
-        {activeTab === 'departures'  && <DeparturesView />}
-        {activeTab === 'arrivals'    && <ArrivalsView />}
+      <main className="flex-1 max-w-7xl mx-auto w-full px-3 sm:px-6 lg:px-8 py-4 md:py-6">
+        {activeTab === 'live'        && <LiveBoardView    station={selectedStation} onStationChange={setSelectedStation} />}
+        {activeTab === 'departures'  && <DeparturesView   station={selectedStation} onStationChange={setSelectedStation} />}
+        {activeTab === 'arrivals'    && <ArrivalsView     station={selectedStation} onStationChange={setSelectedStation} />}
         {activeTab === 'connections' && <ConnectionsView />}
         {activeTab === 'stations'    && <StationsView onSelect={navigateToStation} />}
       </main>
 
-      <footer className="border-t border-neutral-800 py-4 px-6">
+      <footer className="border-t border-neutral-800 py-4 px-4 md:px-6">
         <p className="text-neutral-600 text-xs text-center">
           Data sourced from{' '}
           <a
