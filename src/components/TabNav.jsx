@@ -1,10 +1,11 @@
-import { Activity, ArrowUpRight, ArrowDownLeft, ArrowRightLeft } from 'lucide-react'
+import { Activity, ArrowUpRight, ArrowDownLeft, ArrowRightLeft, Map } from 'lucide-react'
 
 const TABS = [
-  { id: 'live',        label: 'Live Board',  icon: Activity        },
-  { id: 'departures',  label: 'Departures',  icon: ArrowUpRight    },
-  { id: 'arrivals',    label: 'Arrivals',    icon: ArrowDownLeft   },
-  { id: 'connections', label: 'Connections', icon: ArrowRightLeft  },
+  { id: 'live',        label: 'Live Board',   icon: Activity       },
+  { id: 'departures',  label: 'Departures',   icon: ArrowUpRight   },
+  { id: 'arrivals',    label: 'Arrivals',      icon: ArrowDownLeft  },
+  { id: 'connections', label: 'Connections',  icon: ArrowRightLeft },
+  { id: 'stations',    label: 'Top Stations', icon: Map            },
 ]
 
 export default function TabNav({ active, onChange }) {

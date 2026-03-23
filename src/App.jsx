@@ -1,35 +1,47 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import Header from './components/Header'
 import TabNav from './components/TabNav'
 import BoardPanel from './components/BoardPanel'
+import StatsBar from './components/StatsBar'
 import StationSearch from './components/StationSearch'
-import StationBoard from './components/StationBoard'
+import StationsView from './components/StationsView'
 import ConnectionSearch from './components/ConnectionSearch'
 import ConnectionList from './components/ConnectionList'
 import { useLiveBoard } from './hooks/useLiveBoard'
+import { useStationBoard } from './hooks/useStationBoard'
 import { useConnections } from './hooks/useConnections'
 
 // ── Live Board view ───────────────────────────────────────────────────────────
 
-function LiveBoardView() {
-  const [selectedStation, setSelectedStation] = useState(null)
-  const { rows, loading, error, lastUpdated, refresh } = useLiveBoard(selectedStation)
+function LiveBoardView({ station, onStationChange }) {
+  const { rows, loading, error, lastUpdated, refresh } = useLiveBoard(station)
+
+  const depCount = useMemo(() => rows.filter((r) => r.type === 'departure').length, [rows])
+  const arrCount = useMemo(() => rows.filter((r) => r.type === 'arrival').length, [rows])
 
   return (
     <div className="flex flex-col gap-5">
       <StationSearch
         label="Station"
         placeholder="Search for a station…"
-        onSelect={setSelectedStation}
-        selectedStation={selectedStation}
+        onSelect={onStationChange}
+        selectedStation={station}
       />
+
+      {station && (
+        <StatsBar stats={[
+          { label: 'Departures', value: depCount, color: 'text-white'    },
+          { label: 'Arrivals',   value: arrCount, color: 'text-blue-400' },
+        ]} />
+      )}
+
       <BoardPanel
         rows={rows}
         loading={loading}
         error={error}
         lastUpdated={lastUpdated}
         refresh={refresh}
-        station={selectedStation}
+        station={station}
         mode="live"
       />
     </div>
@@ -40,6 +52,7 @@ function LiveBoardView() {
 
 function DeparturesView() {
   const [selectedStation, setSelectedStation] = useState(null)
+  const { departures, loading, error, lastUpdated, refresh } = useStationBoard(selectedStation, 'departure')
 
   return (
     <div className="flex flex-col gap-5">
@@ -49,7 +62,22 @@ function DeparturesView() {
         onSelect={setSelectedStation}
         selectedStation={selectedStation}
       />
-      <StationBoard station={selectedStation} mode="departures" />
+
+      {selectedStation && (
+        <StatsBar stats={[
+          { label: 'Departures', value: departures.length, color: 'text-white' },
+        ]} />
+      )}
+
+      <BoardPanel
+        rows={departures}
+        loading={loading}
+        error={error}
+        lastUpdated={lastUpdated}
+        refresh={refresh}
+        station={selectedStation}
+        mode="departures"
+      />
     </div>
   )
 }
@@ -58,6 +86,7 @@ function DeparturesView() {
 
 function ArrivalsView() {
   const [selectedStation, setSelectedStation] = useState(null)
+  const { departures, loading, error, lastUpdated, refresh } = useStationBoard(selectedStation, 'arrival')
 
   return (
     <div className="flex flex-col gap-5">
@@ -67,7 +96,22 @@ function ArrivalsView() {
         onSelect={setSelectedStation}
         selectedStation={selectedStation}
       />
-      <StationBoard station={selectedStation} mode="arrivals" />
+
+      {selectedStation && (
+        <StatsBar stats={[
+          { label: 'Arrivals', value: departures.length, color: 'text-blue-400' },
+        ]} />
+      )}
+
+      <BoardPanel
+        rows={departures}
+        loading={loading}
+        error={error}
+        lastUpdated={lastUpdated}
+        refresh={refresh}
+        station={selectedStation}
+        mode="arrivals"
+      />
     </div>
   )
 }
@@ -93,7 +137,13 @@ function ConnectionsView() {
 // ── App ───────────────────────────────────────────────────────────────────────
 
 function App() {
-  const [activeTab, setActiveTab] = useState('live')
+  const [activeTab, setActiveTab]         = useState('live')
+  const [liveStation, setLiveStation]     = useState(null)
+
+  function navigateToStation(station) {
+    setLiveStation(station)
+    setActiveTab('live')
+  }
 
   return (
     <div className="min-h-screen bg-[#121212] flex flex-col">
@@ -101,10 +151,11 @@ function App() {
       <TabNav active={activeTab} onChange={setActiveTab} />
 
       <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6">
-        {activeTab === 'live'        && <LiveBoardView />}
+        {activeTab === 'live'        && <LiveBoardView station={liveStation} onStationChange={setLiveStation} />}
         {activeTab === 'departures'  && <DeparturesView />}
         {activeTab === 'arrivals'    && <ArrivalsView />}
         {activeTab === 'connections' && <ConnectionsView />}
+        {activeTab === 'stations'    && <StationsView onSelect={navigateToStation} />}
       </main>
 
       <footer className="border-t border-neutral-800 py-4 px-6">

@@ -8,11 +8,17 @@ function mapEntry(dep, idx, type) {
   const delayMinutes = stop.delay ?? null
 
   const isDeparture = type === 'departure'
-  const scheduledTime = isDeparture ? (stop.departure || null) : (stop.arrival || null)
-  const actualTime    = isDeparture ? (prognosis.departure || null) : (prognosis.arrival || null)
-  const sortTime      = isDeparture
+  const scheduledTime = isDeparture
+    ? (stop.departure || null)
+    : (stop.arrival   || stop.departure || null)
+
+  const actualTime = isDeparture
+    ? (prognosis.departure || null)
+    : (prognosis.arrival   || prognosis.departure || null)
+
+  const sortTime = isDeparture
     ? (stop.departureTimestamp ?? null)
-    : (stop.arrivalTimestamp   ?? null)
+    : (stop.arrivalTimestamp   ?? stop.departureTimestamp ?? null)
 
   return {
     id:           `${type}-${dep.name}-${sortTime ?? idx}`,
